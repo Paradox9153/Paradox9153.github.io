@@ -3,7 +3,7 @@ let modInfo = {
 	id: "9153id",
 	author: "Paradox9153",
 	pointsName: "points",
-	modFiles: ["tree.js","layers/SideLayers.js","layers/layer1.js","layers/layer2.js"],
+	modFiles: ["tree.js","layers/SideLayers.js","layers/layer1.js","layers/layer2.js","layers/layer3.js"],
 	
 	discordName: "test835",
 	discordLink: "",
@@ -13,8 +13,8 @@ let modInfo = {
 
 // Set your version in num and name
 let VERSION = {
-	num: "1.1.4",
-	name: "Sequels and this thing -> o/",
+	num: "1.2.0",
+	name: "Quartz",
 }
 
 //let changelog = changelog
@@ -53,8 +53,11 @@ function getPointGen() {
 	if (hasUpgrade('p', 32)) tidegain = tidegain.add(upgradeEffect('p', 32))
 	gain = gain.times(tidegain)	
 
+	if (hasUpgrade('q', 11)) gain = gain.times(upgradeEffect('q', 11))
 	if (hasUpgrade('q', 12)) gain = gain.times(upgradeEffect('q', 12))
 	if (player["q"].sequels.gte(1)) gain = gain.times(player["q"].sequels.divide(100).add(1))
+
+	if (hasUpgrade('qu', 11)) gain = gain.times(upgradeEffect('qu', 11))
 	return gain
 }
 
@@ -96,15 +99,34 @@ function rollDice(n,dicemult) {
 	let rollSum2 = 0
 	let rollText = ""
 	let rollTextS = ""
+	let sides = 6
+	let rollTextLandCount = []
+	if (n>sides*2){
+		for (let i=0; i < sides; i++){
+			rollTextLandCount.push(0)
+		}
+	}
     for (let i = 0; i < n; i++){
-		let rollVal = (Math.floor(Math.random() * 6) + 1)
+		let rollVal = (Math.floor(Math.random() * sides) + 1)
 		let fullRollVal = rollVal*dicemult
         rolls.push(fullRollVal)
+
 		rollSum1 = rollSum1 + rollVal
 		rollSum2 = rollSum2 + fullRollVal
-		if (i>0) rollText = rollText + " + "
-		rollText = `${rollText + rollVal}`
+
+		if (n>sides*2){
+			rollTextLandCount[rollVal-1]++
+		} else {
+			if (i>0) rollText = rollText + " + "
+			rollText = `${rollText + rollVal}`
+		}
         }
+	if (n>sides*2){
+		for (let i=0; i < sides; i++){
+			rollText = `${rollText} ${rollTextLandCount[i]}(${i+1}s) +`
+		}
+	rollText = rollText.slice(0,-2)
+	}
 	if (n>1) rollTextS = "s"
     return [rolls,[rollSum1,rollSum2],rollText,rollTextS]
 }

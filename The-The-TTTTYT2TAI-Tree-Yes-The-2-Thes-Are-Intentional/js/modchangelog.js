@@ -4,6 +4,33 @@ var changelog =
     `
     <h1>Changelog:</h1><br><br>
 
+	<h3>v1.2.0</h3><br>
+	<h4>Nov 30 2026</h4>
+	Quartz 
+	<br>
+	<br>
+	- Figured out glow<br>
+	- Added Quartz and its upgrades<br>
+	- Buffed P2s first upgrade<br>
+	-(i still need to balance and add more upgrades)
+
+
+	<br><br><br><br>
+
+	<h3>v1.1.5</h3><br>
+	<h4>Nov 22 2026</h4>
+	I wish glowing was easier 
+	<br>
+	<br>
+	- Improved Last roll readout for large amount of dice<br>
+	- Fixed Dice start values<br>
+	- Fixed Dice Glow<br>
+	- Started on more Tag upgrades<br>
+	- (i waiting for some help so i can add glow to my subtabs)
+
+
+	<br><br><br><br>
+
 	<h3>v1.1.4</h3><br>
 	<h4>Nov 18 2026</h4>
 	Sequels and this thing -> o/ 
@@ -98,7 +125,7 @@ var changelog =
 	- Made mod public (Technically this happened after 0.0.5)<br>
 	- Added a P* upgrade<br>
     - Balenced P* and its upgrades Costs and Formulas<br>
-	- Added two P2 upgrade and consiquently two more P* upgrades <br>
+	- Added two P2 upgrades and consiquently two more P* upgrades <br>
 	- Got ⚄ more operational but its still finicky
 	
 	<br><br><br><br>
@@ -150,11 +177,13 @@ var changelog =
 	- Added Basic Upgrade to P*<br>
 	- Added P2<br>
 	- Added Testing Node (???)<br>
-	- Added P Milestone<br>
+	- Added P Milestone
 	
 	<br><br><br><br>
 
 	<h3>v0.0.1</h3><br>
 	<h4>Sep 2 2025</h4><br>
 	- Started Project
+	
+	<br><br><br><br>
 	`

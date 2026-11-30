@@ -20,6 +20,7 @@ addLayer("q", {
     exponent: 0.5, // Prestige currency exponent
     gainMult() { // Calculate the multiplier for main currency from bonuses
         mult = new Decimal(1)
+        if (hasUpgrade('qu', 13)) mult = mult.div(upgradeEffect('qu', 13))
         return mult
     },
     gainExp() { // Calculate the exponent on main currency from bonuses
@@ -40,17 +41,25 @@ addLayer("q", {
     upgrades: {
     11: {
         title: "Another Begining",
-        description: "Multiply P* points<br>x4",
-        tooltip(){if (options.showAdvancedTooltips) return("x4 P* gain")},
+        description: "Multiply points and P*",
+        tooltip(){if (options.showAdvancedTooltips) return(`x${hasUpgrade('qu', 12)?"8":"4"} P* gain`)},
         cost: new Decimal(1),
+        effect() {
+            let eff = new Decimal(4)
+            if (hasUpgrade('qu', 12)) eff = eff.times(upgradeEffect('qu', 12))
+            return eff
+        },
+        effectDisplay() { return format(upgradeEffect(this.layer, this.id))+"x" }, 
     },
     12: {
         title: "Backwards Help",
         description: "Boost points gain based on best P2",
-        tooltip(){if (options.showAdvancedTooltips) return("x(P2/5)+1 points gain")},
+        tooltip(){if (options.showAdvancedTooltips) return(`x${hasUpgrade('qu', 12)?"(P2/2.5)+2":"(P2/5)+1"} points gain`)},
         cost: new Decimal(3),
         effect() {
-        return player[this.layer].best.div(5).add(1)
+            let eff =  player[this.layer].best.div(5).add(1)
+            if (hasUpgrade('qu', 12)) eff = eff.times(upgradeEffect('qu', 12))
+            return eff
         },
         effectDisplay() { return format(upgradeEffect(this.layer, this.id))+"x" }, 
     },
@@ -104,7 +113,7 @@ addLayer("ran", {
         unlocked: false,
 		points: new Decimal(0),
         dicetimer: new Decimal(10),
-        last_roll: [[0],0,"0",""]
+        last_roll: [[0],[0,0],"hasnt happened yet",""]
     }},
     color: "#ff8080",
     resource: "⚄ units", // Name of prestige currency
@@ -114,10 +123,11 @@ addLayer("ran", {
     requires: new Decimal(25),
     exponent: 1,
     type: "none", // normal: cost to gain currency depends on amount gained. static: cost depends on how much you already have
-    layerShown(){return (player["q"].total.gte(15) || player["ran"].unlocked == true)},
+    layerShown(){return (player["q"].total.gte(15) || player["ran"].unlocked == true || player["qu"].unlocked == true)},
     gainMult() { // Calculate the multiplier for main currency from bonuses
         mult = new Decimal(1)
         if (hasUpgrade('ran', 11)) mult = mult.times(2)
+        if (hasUpgrade('qu', 14)) mult = mult.times(upgradeEffect('qu', 14))
         return mult
     },
     gainDiceCount() { // Calculate Dice amount
@@ -187,17 +197,19 @@ addLayer("ran", {
             ],
             "blank",
             ["display-text",
-            function() {return `+${player[this.layer].last_roll[1][0]} x ${tmp["ran"].gainMult}`}
+            function() {return `+${player[this.layer].last_roll[1][0]} x ${format(tmp["ran"].gainMult)}`}
             ],
             ["display-text",
-            function() {return `+${player[this.layer].last_roll[1][1]} ⚄ units`}
+            function() {return `+${format(player[this.layer].last_roll[1][1])} ⚄ units`}
             ],
             "blank","h-line","blank",["clickable","11",{'width': '200px', 'height': '200px','font-size':'14px'}],"blank","upgrades",
             ]
         },
     },
 
-    glowColor:"#a0404080",
+    glowColor(){if (canAffordAnyUpgrade("ran")){
+        return "#ff0000"
+    } else return "#f040f0ff"},
     shouldNotify(){
         return (player[this.layer].dicetimer == 0 && !hasUpgrade("tag","tree_2_3"))
     },
@@ -283,6 +295,14 @@ addLayer("tag", {
                 } else return [["tree_2_2","hsl(0, 10%, 60%)"]]
             },
         },
+        "buy_2_3": {
+            title: "temp",
+            description: "temp",
+            tooltip(){if (options.showAdvancedTooltips) return("nothin")},
+            unlocked(){return true},
+            style(){},
+            cost: new Decimal(1),
+        },
     },
 
     prestigeButtonText(){return `
@@ -290,19 +310,29 @@ addLayer("tag", {
         `
     },
     microtabs: {
-        stuff: {
+        upgtrees: {
             "Tree" : {
+                glowColor: "blue",
+                shouldNotify: false,
+                unlocked(){return true},
                 content: createBadGrid(5,5,"tree",["1_3","2_2","2_3"]) //createBadGrid's ids must be sorted because im lazy
+            },
+            "Buyables" : {
+                glowColor: "#ff00ff",
+                shouldNotify: false,
+                unlocked(){return true},
+                content: createBadGrid(5,5,"buy",["2_3"]) //createBadGrid's ids must be sorted because im lazy
             }
         }    
     },
+
     tabFormat: {
         "Main": {
             content:[
             "main-display","prestige-button","blank","resource-display","blank","h-line","blank",
-            ["microtabs","stuff"],
-            "blank",
-            ]
+            ["microtabs","upgtrees"],
+            "blank"
+            ],
         },
     },
 })

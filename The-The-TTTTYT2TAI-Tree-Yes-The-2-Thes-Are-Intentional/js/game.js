@@ -75,8 +75,8 @@ function softcap(value, cap, power = 0.5) {
 		return value.pow(power).times(cap.pow(decimalOne.sub(power)))
 }
 
-// Return true if the layer should be highlighted. By default checks for upgrades only.
-function shouldNotify(layer){
+//checks if any upgrade can be bought
+function canAffordAnyUpgrade(layer){
 	for (id in tmp[layer].upgrades){
 		if (isPlainObject(layers[layer].upgrades[id])){
 			if (canAffordUpgrade(layer, id) && !hasUpgrade(layer, id) && tmp[layer].upgrades[id].unlocked){
@@ -84,8 +84,18 @@ function shouldNotify(layer){
 			}
 		}
 	}
-	if (player[layer].activeChallenge && canCompleteChallenge(layer, player[layer].activeChallenge)) {
-		return true
+	return false
+}
+
+// Return true if the layer should be highlighted. By default checks for upgrades only.
+function shouldNotify(layer){
+	if (layers[layer].shouldNotify===undefined||layers[layer].shouldNotify=="normal"){
+		if (canAffordAnyUpgrade(layer))
+			return true
+
+		if (player[layer].activeChallenge && canCompleteChallenge(layer, player[layer].activeChallenge)) {
+			return true
+		}
 	}
 
 	if (tmp[layer].shouldNotify)
